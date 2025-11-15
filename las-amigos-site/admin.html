@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Paneli</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 20px; }
+    button { cursor: pointer; padding: 5px 10px; border: none; border-radius: 5px; }
+    button:hover { opacity: 0.8; }
+    table { width: 90%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #444; padding: 8px; text-align: center; }
+    th { background: #00aaff; }
+    td button { margin: 0 2px; }
+    input { padding: 5px; margin: 5px; border-radius: 5px; border: none; }
+    .ban { background: #ff4444; color: #fff; }
+    .reset { background: #ffaa00; color: #fff; }
+    .add { background: #00cc44; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Admin Paneli</h1>
+  <p>Hoş geldiniz, Efe Bey!</p>
+  <button onclick="logout()">Çıkış Yap</button>
+
+  <h2>Kayıtlı Kullanıcılar</h2>
+  <table id="userTable">
+    <thead>
+      <tr>
+        <th>Kullanıcı Adı</th>
+        <th>Şifre</th>
+        <th>Durum</th>
+        <th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody id="userList"></tbody>
+  </table>
+
+  <h2>Yeni Kullanıcı Ekle</h2>
+  <input type="text" id="newUser" placeholder="Kullanıcı Adı">
+  <input type="text" id="newPass" placeholder="Şifre">
+  <button class="add" onclick="addUser()">Ekle</button>
+
+  <script>
+    const adminUser = "efe44";
+
+    // LocalStorage'da kullanıcı listesi yoksa oluştur
+    if(!localStorage.getItem("users")) localStorage.setItem("users", JSON.stringify([]));
+
+    // Kullanıcıları yükle ve tabloyu oluştur
+    function loadUsers() {
+      const users = JSON.parse(localStorage.getItem("users"));
+      const userListEl = document.getElementById("userList");
+      userListEl.innerHTML = "";
+
+      if(users.length === 0) {
+        userListEl.innerHTML = "<tr><td colspan='4'>Henüz kullanıcı yok.</td></tr>";
+        return;
+      }
+
+      users.forEach((user, index) => {
+        if(user.username === adminUser) return;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${user.username}</td>
+          <td>${user.password}</td>
+          <td>${user.ban ? "Banlı" : "Aktif"}</td>
+          <td>
+            <button class="ban" onclick="toggleBan(${index})">${user.ban ? "Ban Kaldır" : "Banla"}</button>
+            <button class="reset" onclick="resetPassword(${index})">Şifre Sıfırla</button>
+            <button onclick="deleteUser(${index})">Sil</button>
+          </td>
+        `;
+        userListEl.appendChild(row);
+      });
+    }
+
+    // Kullanıcı ekleme
+    function addUser() {
+      const username = document.getElementById("newUser").value.trim();
+      const password = document.getElementById("newPass").value.trim();
+
+      if(!username || !password) return alert("Kullanıcı adı ve şifre boş olamaz!");
+
+      let users = JSON.parse(localStorage.getItem("users"));
+      if(users.some(u => u.username === username)) return alert("Bu kullanıcı adı zaten var!");
+
+      users.push({ username, password, ban: false });
+      localStorage.setItem("users", JSON.stringify(users));
+      document.getElementById("newUser").value = "";
+      document.getElementById("newPass").value = "";
+      loadUsers();
+    }
+
+    // Kullanıcı silme
+    function deleteUser(index) {
+      if(!confirm("Bu kullanıcıyı silmek istediğine emin misiniz?")) return;
+      let users = JSON.parse(localStorage.getItem("users"));
+      users.splice(index, 1);
+      localStorage.setItem("users", JSON.stringify(users));
+      loadUsers();
+    }
+
+    // Ban / Ban kaldır
+    function toggleBan(index) {
+      let users = JSON.parse(localStorage.getItem("users"));
+      users[index].ban = !users[index].ban;
+      localStorage.setItem("users", JSON.stringify(users));
+      loadUsers();
+    }
+
+    // Şifre sıfırlama
+    function resetPassword(index) {
+      let users = JSON.parse(localStorage.getItem("users"));
+      const newPass = prompt("Yeni şifreyi girin:", users[index].password);
+      if(newPass) {
+        users[index].password = newPass;
+        localStorage.setItem("users", JSON.stringify(users));
+        loadUsers();
+      }
+    }
+
+    // Admin çıkış
+    function logout() {
+      window.location.href = "index.html";
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

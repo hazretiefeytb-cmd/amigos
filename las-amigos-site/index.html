@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Las Amigos</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1 class="logo">Las Amigos</h1> 
+        
+        <nav aria-label="Ana Navigasyon">
+            <ul>
+                <li><a href="#about" onclick="showSection(event, 'about')">Hakkımızda</a></li>
+                <li><a href="#roles" onclick="showSection(event, 'roles')">Roller</a></li>
+                <li><a href="#management" onclick="showSection(event, 'management')">Yönetim Kadrosu</a></li>
+                <li><a href="#staff" onclick="showSection(event, 'staff')">Yetkili Kadrosu</a></li>
+                <li><a href="#announcements" onclick="showSection(event, 'announcements')">Duyurular</a></li>
+                <li><a href="#profilePage" onclick="showSection(event, 'profilePage')">Profil</a></li>
+            </ul>
+        </nav>
+        
+        <div id="avatarContainer" class="avatar-container hidden">
+            <img id="headerAvatarImg" src="" alt="avatar">
+            <div id="avatarDropdown" class="avatar-dropdown hidden">
+                <div class="avatar-preview">
+                    <img id="dropdownAvatarImg" src="" alt="avatar">
+                </div>
+                <div class="avatar-actions">
+                    <button onclick="showSection(null, 'profilePage'); openProfileFromAvatar();">Profil</button>
+                    <button onclick="logout()">Çıkış</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="about" class="active">
+            <h2>Hakkımızda</h2>
+            <p>Las Amigos, dostluk, güven ve paylaşım üzerine kurulmuş bir topluluktur. Amacımız; samimi bir ortamda insanları bir araya getirerek keyifli vakit geçirmelerini sağlamak, aynı zamanda eğlenceli ve kaliteli içerikler sunmaktır.
+                Ekibimiz, her zaman kullanıcı memnuniyetini ön planda tutar ve topluluğumuzu geliştirmek için sürekli çalışır. Las Amigos ailesine katılan herkes, saygı ve dostluk çerçevesinde kendini özgürce ifade edebilir.
+
+                Bizim için önemli olan; gerçek dostluklar, güçlü bir bağ ve keyifli bir deneyimdir.</p>
+        </section>
+
+        <section id="roles">
+            <h2>Discord Rollerimiz</h2>
+            <ul>
+                <li>Üye</li>
+                <li>Vip Üye</li>
+                <li>Anime Sever</li>
+                <li>Müzik Sever</li>
+                <li>Tasarımcı</li>
+                <li>Youtube İçerik Üreticisi</li>
+            </ul>
+        </section>
+
+        <section id="management">
+            <h2>Yönetim Kadrosu</h2>
+            <ul>
+                <li>Sunucu Sorumlusu/Kurucu: Efe</li>
+                <li>Sunucu Üst Kurulu: iAyzz</li>
+                <li>Yetkili Sorumlusu: Enes</li>
+            </ul>
+        </section>
+
+        <section id="staff">
+            <h2>Üst Yönetim Şeması</h2>
+            <ul>
+                <li>Efe - Kurucu</li>
+                <li>Sedat - Yazılım</li>
+                <li>Enes - Yazılım</li>
+                <li>Feed - Yetkili Sorumlusu-Yazılım</li>
+            </ul>
+        </section>
+
+        <section id="announcements">
+            <h2>Duyurular</h2>
+            <div id="announcementForm" class="hidden">
+                <label for="adminName">Admin Adı</label>
+                <input type="text" id="adminName" placeholder="Admin Adı">
+
+                <label for="announcementText">Duyuru Metni</label>
+                <textarea id="announcementText" placeholder="Duyuru metni"></textarea>
+
+                <label for="announcementCategory">Kategori</label>
+                <select id="announcementCategory">
+                    <option value="Bakım">Bakım</option>
+                    <option value="Etkinlik">Etkinlik</option>
+                    <option value="Genel" selected>Genel</option>
+                </select>
+                <button id="addAnnBtn">Paylaş</button>
+            </div>
+            <button onclick="showAnnouncementForm()">Yeni Duyuru</button>
+            <input type="text" id="searchAnnouncement" placeholder="Ara...">
+            <select id="filterCategory">
+                <option value="Hepsi">Hepsi</option>
+                <option value="Bakım">Bakım</option>
+                <option value="Etkinlik">Etkinlik</option>
+                <option value="Genel">Genel</option>
+            </select>
+            <div id="announcementList"></div>
+        </section>
+
+        <section id="profilePage" class="hidden">
+            <h2>Profil Sayfası</h2>
+            <div class="profile-header-info"> 
+                <div class="avatar-preview-lg">
+                    <img id="profileAvatarImg" src="" alt="Profil Foto">
+                </div>
+                <div class="profile-details">
+                    <p><strong>Kullanıcı Adı:</strong> <span id="profileUsername"></span></p>
+                    <p><strong>İsim:</strong> <span id="profileName"></span></p>
+                    <p><strong>Soyisim:</strong> <span id="profileSurname"></span></p>
+                    <p><strong>Ünvan:</strong> <span id="profileTitle"></span></p>
+                    <p><strong>Aktiflik Süresi:</strong> <span id="profileTime"></span></p>
+                </div>
+            </div>
+            <hr>
+            <div id="avatarControls">
+                <label for="avatarFile">Profil Fotoğrafı Yükle:</label>
+                <input type="file" id="avatarFile" accept="image/*">
+                <button id="saveAvatarBtn">Fotoğrafı Kaydet</button>
+                <button id="removeAvatarBtn">Fotoğrafı Kaldır</button>
+            </div>
+
+            <div id="editProfileSection" class="edit-profile-box">
+                <h3>Profilini Düzenle</h3>
+                <input type="text" id="editUsername" placeholder="Yeni Kullanıcı Adı">
+                <input type="text" id="editName" placeholder="Yeni İsim">
+                <input type="text" id="editSurname" placeholder="Yeni Soyisim">
+                <input type="password" id="editPassword" placeholder="Yeni Şifre (boş bırakırsan değişmez)">
+                <button id="saveProfileBtn" class="primary-action-btn">Değişiklikleri Kaydet</button>
+                <p id="editMessage" class="edit-message-text"></p>
+            </div>
+
+            <div id="adminPanel" class="hidden admin-panel-box">
+                <h3>Admin Paneli</h3>
+                <label for="selectUser">Kullanıcı Seçin:</label>
+                <select id="selectUser"></select>
+                <label for="newTitle">Yeni Ünvan:</label>
+                <input type="text" id="newTitle" placeholder="Yeni Ünvan">
+                <button id="updateTitleBtn">Ünvanı Güncelle</button>
+
+                <button id="showAllUsers" class="admin-show-users-btn">
+                    Tüm Kullanıcıları Göster
+                </button>
+                <div id="allUsersList" class="all-users-list hidden-users-list"></div>
+            </div>
+
+            <button onclick="logout()" class="logout-btn">Çıkış Yap</button>
+        </section>
+
+        <section id="loginPage">
+            <h2>Giriş Yap</h2>
+            <label for="username">Kullanıcı Adı</label>
+            <input id="username" placeholder="Kullanıcı Adı">
+            <label for="password">Şifre</label>
+            <input type="password" id="password" placeholder="Şifre">
+            <button id="loginBtn">Giriş Yap</button>
+            <button onclick="showRegister()" class="secondary-action-btn">Kayıt Ol</button>
+        </section>
+
+        <section id="registerPage" class="hidden">
+            <h2>Kayıt Ol</h2>
+            <label for="regUsername">Kullanıcı Adı</label>
+            <input id="regUsername" placeholder="Kullanıcı Adı">
+            <label for="regName">İsim</label>
+            <input type="text" id="regName" placeholder="İsim">
+            <label for="regSurname">Soyisim</label>
+            <input type="text" id="regSurname" placeholder="Soyisim">
+            <label for="regPassword">Şifre</label>
+            <input type="password" id="regPassword" placeholder="Şifre">
+            <button id="registerBtn">Kayıt Ol</button>
+            <button onclick="showLogin()" class="secondary-action-btn">Giriş Yap</button>
+        </section>
+    </main>
+
+    <div id="chatBox" class="hidden">
+        <div id="messages"></div>
+        <div class="chat-input-group">
+            <input type="text" id="chatInput" placeholder="Mesaj yaz...">
+            <button id="sendBtn">Gönder</button>
+        </div>
+    </div>
+    
+    <button id="chatToggleButton" class="chat-toggle-button" title="Sohbeti Aç/Kapat">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
